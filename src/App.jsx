@@ -59,11 +59,12 @@ function App() {
 
           <Dashboard />
           <BulletinForm />
-          <BulletinList />
         </>
       ) : (
         <AdminLogin />
       )}
+
+      <BulletinList />
 
       <Footer />
     </>
