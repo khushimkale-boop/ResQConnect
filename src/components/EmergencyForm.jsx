@@ -12,11 +12,12 @@ function EmergencyForm() {
   const [aiError, setAiError] = useState('')
 
   const [formData, setFormData] = useState({
-    name: '',
-    location: '',
-    emergency_type: '',
-    description: '',
-  })
+  name: '',
+  location: '',
+  emergency_type: '',
+  description: '',
+  priority: '',
+})
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -45,7 +46,7 @@ async function handleSubmit(event) {
         location: formData.location,
         emergency_type: formData.emergency_type,
         description: formData.description,
-        priority: 'medium',
+        priority: formData.priority,
         status: 'pending',
       },
     ])
@@ -69,11 +70,12 @@ async function handleSubmit(event) {
   }
 
   setFormData({
-    name: '',
-    location: '',
-    emergency_type: '',
-    description: '',
-  })
+  name: '',
+  location: '',
+  emergency_type: '',
+  description: '',
+  priority: '',
+})
 
   setLoading(false)
 }
@@ -135,6 +137,25 @@ async function handleSubmit(event) {
             <option value="Flood">Flood</option>
             <option value="Accident">Accident</option>
             <option value="Other">Other</option>
+          </select>
+        </div>
+                <div>
+          <label className="block font-medium mb-2">
+            Priority
+          </label>
+
+          <select
+            name="priority"
+            value={formData.priority}
+            onChange={handleChange}
+            required
+            className="w-full border rounded-lg p-3"
+          >
+            <option value="">Select priority</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Critical">Critical</option>
           </select>
         </div>
 
