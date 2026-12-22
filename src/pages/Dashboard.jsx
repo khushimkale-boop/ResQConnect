@@ -48,6 +48,26 @@ function Dashboard() {
     (item) => item.status?.toLowerCase() === 'need help'
   ).length
 
+  async function updateStatus(id, newStatus) {
+    const { error } = await supabase
+      .from('emergency_requests')
+      .update({ status: newStatus })
+      .eq('id', id)
+
+    if (error) {
+      alert('Status update failed: ' + error.message)
+      return
+    }
+
+    setEmergencies((previous) =>
+      previous.map((item) =>
+        item.id === id
+          ? { ...item, status: newStatus }
+          : item
+      )
+    )
+  }
+
   return (
     <section
       id="dashboard"
@@ -69,6 +89,8 @@ function Dashboard() {
 
       {!loading && !error && (
         <>
+          {/* Dashboard Summary Cards */}
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
 
             <div className="bg-red-100 p-6 rounded-xl shadow">
@@ -100,6 +122,8 @@ function Dashboard() {
 
           </div>
 
+          {/* Emergency Requests Table */}
+
           <h3 className="text-2xl font-bold mb-4">
             Emergency Requests
           </h3>
@@ -120,26 +144,56 @@ function Dashboard() {
                 {emergencies.map((item) => (
                   <tr key={item.id}>
                     <td className="border p-3">{item.name}</td>
-                    <td className="border p-3">{item.location}</td>
+
+                    <td className="border p-3">
+                      {item.location}
+                    </td>
+
                     <td className="border p-3">
                       {item.emergency_type}
                     </td>
+
+                    {/* Priority Colours */}
+
                     <td className="border p-3">
-  <span
-    className={`px-3 py-1 rounded-full text-sm font-semibold ${
-      item.priority?.toLowerCase() === 'critical'
-        ? 'bg-red-100 text-red-700'
-        : item.priority?.toLowerCase() === 'high'
-        ? 'bg-orange-100 text-orange-700'
-        : item.priority?.toLowerCase() === 'medium'
-        ? 'bg-blue-100 text-blue-700'
-        : 'bg-green-100 text-green-700'
-    }`}
-  >
-    {item.priority}
-  </span>
-</td>
-                    <td className="border p-3">{item.status}</td>
+                      <span
+                        className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                          item.priority?.toLowerCase() === 'critical'
+                            ? 'bg-red-100 text-red-700'
+                            : item.priority?.toLowerCase() === 'high'
+                            ? 'bg-orange-100 text-orange-700'
+                            : item.priority?.toLowerCase() === 'medium'
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'bg-green-100 text-green-700'
+                        }`}
+                      >
+                        {item.priority}
+                      </span>
+                    </td>
+
+                    {/* Status Update Dropdown */}
+
+                    <td className="border p-3">
+                      <select
+                        value={item.status}
+                        onChange={(event) =>
+                          updateStatus(item.id, event.target.value)
+                        }
+                        className={`border rounded-lg p-2 font-semibold ${
+                          item.status?.toLowerCase() === 'pending'
+                            ? 'bg-yellow-100 text-yellow-800'
+                            : item.status?.toLowerCase() === 'in progress'
+                            ? 'bg-blue-100 text-blue-800'
+                            : item.status?.toLowerCase() === 'resolved'
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-gray-100 text-gray-800'
+                        }`}
+                      >
+                        <option value="pending">Pending</option>
+                        <option value="in progress">In Progress</option>
+                        <option value="resolved">Resolved</option>
+                      </select>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -151,6 +205,8 @@ function Dashboard() {
               </p>
             )}
           </div>
+
+          {/* Safety Check-ins Table */}
 
           <h3 className="text-2xl font-bold mb-4">
             Safety Check-ins
